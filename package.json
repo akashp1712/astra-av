@@ -1,0 +1,43 @@
+{
+  "name": "astra-av",
+  "version": "0.1.0",
+  "description": "Give your agents ears and eyes: voice-call eval and bug-video repro with gpt-6.3-astra in one CLI + agent skill.",
+  "type": "module",
+  "bin": {
+    "astra-av": "bin/astra-av.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "fixtures",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node bin/astra-av.js demo"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "openai",
+    "gpt-6.3-astra",
+    "ai-agents",
+    "voice-ai",
+    "coding-agents",
+    "agent-skills",
+    "cli"
+  ],
+  "author": "Akash Panchal (https://akashpanchal.com)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akashp1712/astra-av.git"
+  },
+  "homepage": "https://github.com/akashp1712/astra-av#readme",
+  "bugs": {
+    "url": "https://github.com/akashp1712/astra-av/issues"
+  }
+}
