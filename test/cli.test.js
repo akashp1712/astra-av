@@ -107,3 +107,31 @@ test('the bin runs demo with exit code 0', async () => {
   const { stdout } = await promisify(execFile)(process.execPath, [bin, ...["demo"]], { env: { PATH: process.env.PATH } });
   assert.match(stdout, /transcript-only eval[\s\S]*Bug repro/);
 });
+
+test('voice --min-dimension exits 2 and names the weak dimension', async () => {
+  const io = captureIo(await tmp());
+  assert.equal(await runVoice(['--demo', '--min-dimension', 'turn_taking=70'], io), 2);
+  assert.match(io.stderr, /turn_taking scored 38 \(min 70\)/);
+  assert.match(io.stdout, /## Dimension scorecard/);
+  assert.equal(await runVoice(['--demo', '--min-dimension', 'task_resolution=80'], captureIo(await tmp())), 0);
+  await assert.rejects(runVoice(['--demo', '--min-dimension', 'vibes=1'], captureIo(await tmp())), /Unknown dimension "vibes"/);
+});
+
+test('repro --min-dimension exits 2; JSON includes all 5 UI dimensions', async () => {
+  const io = captureIo(await tmp());
+  assert.equal(await runRepro(['--demo', '-f', 'json', '--min-dimension', 'state_consistency=80'], io), 2);
+  assert.deepEqual(JSON.parse(io.stdout).dimensions.map((d) => d.id), ['visual_stability', 'interaction_responsiveness', 'state_consistency', 'error_handling', 'flow_completion']);
+  assert.match(io.stderr, /state_consistency scored 18 \(min 80\)/);
+  assert.equal(await runRepro(['--demo', '-q', '--min-dimension', 'visual_stability=90'], captureIo(await tmp())), 0);
+});
+
+test('repro on a clean recording skips the OneCue memory', async () => {
+  const dir = await tmp();
+  await writeFile(join(dir, 'ok.mp4'), 'moov');
+  const demo = JSON.parse(await readFile(new URL('../fixtures/demo-repro-report.json', import.meta.url), 'utf8'));
+  const clean = { ...demo, severity: 'none', failing_timestamp: 'none', title: 'No bug observed' };
+  const io = captureIo(dir, { client: fakeClient(clean) });
+  assert.equal(await runRepro(['ok.mp4', '--onecue', '-q'], io), 0);
+  assert.match(io.stderr, /No bug observed, so no OneCue memory was written/);
+  assert.deepEqual((await readdir(dir)).sort(), ['BUG_REPRO.md', 'ok.mp4']);
+});

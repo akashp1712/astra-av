@@ -57,16 +57,19 @@ The real `--demo` output, abridged. The call was a dental booking agent.
 >
 > > The agent books the right slot, but it talks over the caller twice and goes silent for 4 seconds while checking availability. The transcript reads like a perfect call.
 >
+> ## Dimension scorecard (62/100 average)
+>
+> | Dimension | Score | Status | Transcript-visible? | Evidence |
+> |---|--:|---|---|---|
+> | Turn-taking | 38 | 🔴 fail | **no** | 00:18 agent cuts the caller off mid-reason; 01:07 keeps talking over 'wait, Thursday?' |
+> | Latency & dead air | 45 | 🔴 fail | **no** | 00:42 4.2 s of silence during the availability lookup; caller asks 'hello?' |
+> | Prosody & tone | 62 | 🟡 warn | **no** | 00:24 sing-song reply to a caller in pain; 01:40 rushed readback |
+> | Audio clarity | 78 | 🟡 warn | **no** | 00:55 a car horn triggers a false barge-in |
+> | Task resolution | 86 | 🟢 pass | yes | 01:40 booked Thursday 3:30 with Dr. Mehta and confirmed it |
+>
 > **6 of 7 issues would be invisible to a transcript-only eval.**
 >
-> ## Dead air (2)
->
-> | When | Severity | What happened | Evidence | In transcript? |
-> |---|---|---|---|---|
-> | 00:42–00:46 | high | **4.2s silence, waiting on agent.** No filler during the availability lookup, so the caller thinks the line dropped. | Silence after the caller says 'any time after 3 works', then the caller asks 'hello?' | **no** |
-> | 01:35–01:37 | low | **1.8s silence, waiting on agent.** Slightly long pause before confirming the booking. | Pause before the confirmation readback | **no** |
->
-> *…plus tone mismatches, background noise and five concrete fixes.*
+> *…plus timestamped talk-overs, dead air, tone and noise findings, and five concrete fixes.*
 
 <details>
 <summary>Full voice demo output</summary>
@@ -79,6 +82,16 @@ _Demo output from a bundled sample report. No API call was made._
 **Verdict:** NEEDS WORK (61/100)
 
 > The agent books the right slot, but it talks over the caller twice and goes silent for 4 seconds while checking availability. The transcript reads like a perfect call.
+
+## Dimension scorecard (62/100 average)
+
+| Dimension | Score | Status | Transcript-visible? | Evidence |
+|---|--:|---|---|---|
+| Turn-taking | 38 | 🔴 fail | **no** | 00:18 agent cuts the caller off mid-reason; 01:07 keeps talking over 'wait, Thursday?' |
+| Latency & dead air | 45 | 🔴 fail | **no** | 00:42 4.2 s of silence during the availability lookup; caller asks 'hello?' |
+| Prosody & tone | 62 | 🟡 warn | **no** | 00:24 sing-song reply to a caller in pain; 01:40 rushed readback |
+| Audio clarity | 78 | 🟡 warn | **no** | 00:55 a car horn triggers a false barge-in |
+| Task resolution | 86 | 🟢 pass | yes | 01:40 booked Thursday 3:30 with Dr. Mehta and confirmed it |
 
 **6 of 7 issues would be invisible to a transcript-only eval.**
 
@@ -130,6 +143,16 @@ The real `--demo` output, abridged. The bug: a coupon resets the cart quantity.
 > |---|---|---|
 > | major | high | 00:14 |
 >
+> ## UI artifact eval (54/100 average)
+>
+> | Dimension | Score | Status | At | Evidence |
+> |---|--:|---|---|---|
+> | Visual stability | 92 | 🟢 pass | none | No layout shift or flicker during the flow |
+> | Interaction responsiveness | 84 | 🟢 pass | 00:13 | Apply shows feedback within about 300 ms |
+> | State consistency | 18 | 🔴 fail | 00:14 | Quantity jumps from 3 to 1 and the subtotal drops after Apply |
+> | Error handling | 40 | 🔴 fail | 00:14 | Toast says 'SAVE10 applied' while the cart is silently corrupted |
+> | Flow completion | 35 | 🔴 fail | 00:18 | The user cannot check out 3 items with the coupon |
+>
 > ## What breaks
 >
 > **At 00:14:** Right after 'Apply' is clicked, the quantity stepper for 'Wireless Earbuds' jumps from 3 to 1 and the subtotal drops from ₹4,497 to ₹1,499 while a toast says 'SAVE10 applied'.
@@ -159,6 +182,16 @@ The real `--demo` output, abridged. The bug: a coupon resets the cart quantity.
 | Severity | Confidence | Breaks at |
 |---|---|---|
 | major | high | 00:14 |
+
+## UI artifact eval (54/100 average)
+
+| Dimension | Score | Status | At | Evidence |
+|---|--:|---|---|---|
+| Visual stability | 92 | 🟢 pass | none | No layout shift or flicker during the flow |
+| Interaction responsiveness | 84 | 🟢 pass | 00:13 | Apply shows feedback within about 300 ms |
+| State consistency | 18 | 🔴 fail | 00:14 | Quantity jumps from 3 to 1 and the subtotal drops after Apply |
+| Error handling | 40 | 🔴 fail | 00:14 | Toast says 'SAVE10 applied' while the cart is silently corrupted |
+| Flow completion | 35 | 🔴 fail | 00:18 | The user cannot check out 3 items with the coupon |
 
 ## What breaks
 
@@ -207,6 +240,35 @@ On /cart, applying coupon SAVE10 after changing an item's quantity from 1 to 3 r
 
 `--onecue` also saves the bug as an open-loop memory in `.onecue/memories/` ([OneCue](https://onecue.sh) format), so the next coding agent picks it up.
 
+## Eval dimensions
+
+Both commands score a fixed set of five dimensions. Each is scored 0–100 (pass ≥ 80, warn 50–79, fail < 50) with one line of evidence, so you can compare runs and gate releases on any of them.
+
+**voice**
+
+| Dimension | What it checks |
+|---|---|
+| `turn_taking` | Talk-overs, barge-in handling, cutting off the caller |
+| `latency_and_dead_air` | Awkward pauses, dead air over 1.5 s, sluggish handoffs |
+| `prosody_and_tone` | Emotional fit, warmth vs robotic cadence, empathy |
+| `audio_clarity` | Background noise, clipping, echo, garbled words |
+| `task_resolution` | Whether the caller's goal was resolved or cleanly advanced |
+
+**repro** (UI artifact)
+
+| Dimension | What it checks |
+|---|---|
+| `visual_stability` | Layout shift, flicker, broken rendering, clipped elements |
+| `interaction_responsiveness` | Click-to-feedback latency, frozen spinners, dead buttons |
+| `state_consistency` | Totals, badges, forms and UI state after each action |
+| `error_handling` | Clear vs confusing or silent errors, and recovery paths |
+| `flow_completion` | Whether the flow finished cleanly without friction |
+
+~~~bash
+astra-av voice call.wav --min-dimension turn_taking=70
+astra-av repro checkout.mp4 --min-dimension state_consistency=80
+~~~
+
 ## Use it with your coding agent
 
 The repo ships a [`SKILL.md`](SKILL.md), so your agent knows when to run this and what to do with the result. Two steps.
@@ -246,6 +308,7 @@ astra-av demo
 | `-f, --format <md\|json>` | `md` | Output format |
 | `-o, --out <file>` | none | Also write the report to a file |
 | `--fail-on <needs_work\|fail>` | off | Exit code 2 at or below this verdict |
+| `--min-dimension <id=n,...>` | off | Exit code 2 when a dimension scores below n |
 | `--upload <auto\|always\|never>` | `auto` | Files API vs inline (auto uploads above 20 MB) |
 
 **`repro`**
@@ -257,6 +320,7 @@ astra-av demo
 | `--onecue` | off | Also save a OneCue open-loop memory |
 | `-f, --format <md\|json>` | `md` | What to print to stdout |
 | `-q, --quiet` | off | Don't print the report |
+| `--min-dimension <id=n,...>` | off | Exit code 2 when a UI dimension scores below n |
 
 **Both:** `--keep-file` (keep uploaded files), `--model <id>` (default `gpt-6.3-astra`), `--demo` (sample output, no key), `-h, --help`. Reads `OPENAI_API_KEY` from the environment. Recordings are uploaded to OpenAI, so keep secrets off screen and out of calls you test with.
 
