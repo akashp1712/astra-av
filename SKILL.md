@@ -34,5 +34,7 @@ Check that `OPENAI_API_KEY` is set first. If it isn't, ask the user. Never print
 
 ## Notes
 
+- voice scores 6 dimensions 0-100 (pass >= 80, warn 50-79, fail < 50): turn_taking, latency_and_dead_air, prosody_and_tone, audio_clarity, task_resolution, ai_slop (human naturalness: scripted AI tells like 'Certainly! I'd be delighted to assist!'). Gate one with --min-dimension id=n (exit 2 when below).
+- repro scores 6 UI dimensions 0-100 (pass >= 80, warn 50-79, fail < 50): visual_stability, interaction_responsiveness, state_consistency, error_handling, flow_completion, ai_slop (design craft: generic AI-generated UI tells). Gate one with --min-dimension id=n (exit 2 when below). A clean recording returns severity none.
 - Recordings are sent to OpenAI. Uploaded files are deleted after the run unless `--keep-file`.
 - `astra-av demo` shows sample output for both commands without an API key.

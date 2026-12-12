@@ -117,10 +117,10 @@ test('voice --min-dimension exits 2 and names the weak dimension', async () => {
   await assert.rejects(runVoice(['--demo', '--min-dimension', 'vibes=1'], captureIo(await tmp())), /Unknown dimension "vibes"/);
 });
 
-test('repro --min-dimension exits 2; JSON includes all 5 UI dimensions', async () => {
+test('repro --min-dimension exits 2; JSON includes all 6 UI dimensions', async () => {
   const io = captureIo(await tmp());
   assert.equal(await runRepro(['--demo', '-f', 'json', '--min-dimension', 'state_consistency=80'], io), 2);
-  assert.deepEqual(JSON.parse(io.stdout).dimensions.map((d) => d.id), ['visual_stability', 'interaction_responsiveness', 'state_consistency', 'error_handling', 'flow_completion']);
+  assert.deepEqual(JSON.parse(io.stdout).dimensions.map((d) => d.id), ['visual_stability', 'interaction_responsiveness', 'state_consistency', 'error_handling', 'flow_completion', 'ai_slop']);
   assert.match(io.stderr, /state_consistency scored 18 \(min 80\)/);
   assert.equal(await runRepro(['--demo', '-q', '--min-dimension', 'visual_stability=90'], captureIo(await tmp())), 0);
 });
